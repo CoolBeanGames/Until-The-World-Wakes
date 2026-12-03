@@ -63,7 +63,17 @@ Gamepad: left stick move, right stick look, A/South jump.
   $out = "$root\dist\windows"; New-Item -ItemType Directory -Force $out | Out-Null
   $zip = "$out\UntilTheWorldWakes-$Version-windows-x64.zip"
   if (Test-Path $zip) { Remove-Item $zip -Force }
-  Compress-Archive -Path $stage -DestinationPath $zip
+  # Entries are added by hand: Compress-Archive and ZipFile.CreateFromDirectory on
+  # .NET Framework write '\' separators, which non-Windows unzippers mangle.
+  Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
+  $archive = [IO.Compression.ZipFile]::Open($zip, [IO.Compression.ZipArchiveMode]::Create)
+  try {
+    $base = Split-Path $stage -Parent
+    foreach ($f in Get-ChildItem $stage -Recurse -File) {
+      $name = $f.FullName.Substring($base.Length + 1) -replace '\\','/'
+      [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive, $f.FullName, $name, [IO.Compression.CompressionLevel]::Optimal) | Out-Null
+    }
+  } finally { $archive.Dispose() }
   $outputs += $zip
   Write-Host "Windows: $zip"
 }
