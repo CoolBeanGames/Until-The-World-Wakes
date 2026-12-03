@@ -1,0 +1,11 @@
+plugins {
+    id 'com.android.application' version '8.9.1' apply false
+}
+
+// Keep build output out of the OneDrive-synced tree when UTWW_BUILD_ROOT is set.
+def buildRoot = System.getenv('UTWW_BUILD_ROOT')
+if (buildRoot) {
+    allprojects {
+        layout.buildDirectory = file("${buildRoot}/android/${project.name}")
+    }
+}

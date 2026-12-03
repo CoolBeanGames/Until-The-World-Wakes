@@ -1,0 +1,38 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace = "org.libsdl.app"
+    compileSdk = 35
+    ndkVersion = "27.2.12479018"
+    defaultConfig {
+        applicationId = "com.utww.game"
+        minSdk = 24
+        targetSdk = 35
+        versionCode = Integer.parseInt(System.getenv('UTWW_VERSION_CODE') ?: '1')
+        versionName = System.getenv('UTWW_VERSION_NAME') ?: '0.0.1'
+        externalNativeBuild {
+            cmake {
+                arguments "-DANDROID_STL=c++_static", *(System.getenv('UTWW_SDL_SOURCE_DIR') ? ["-DUTWW_SDL_SOURCE_DIR=${System.getenv('UTWW_SDL_SOURCE_DIR')}"] : [])
+                abiFilters 'arm64-v8a'
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            // Sideload-test builds are signed with the debug key until a release keystore exists.
+            signingConfig signingConfigs.debug
+        }
+    }
+    externalNativeBuild {
+        cmake {
+            path = file('../../CMakeLists.txt')
+            version = '3.31.6'
+        }
+    }
+    lint {
+        abortOnError = false
+    }
+}

@@ -1,0 +1,22 @@
+# build output
+build/
+dist/
+*.apk
+*.aab
+*.idsig
+# android
+android/.gradle/
+android/**/build/
+android/**/.cxx/
+android/local.properties
+android/app/libs/
+*.keystore
+*.jks
+# IDE / OS
+.vs/
+.vscode/
+.idea/
+*.user
+Thumbs.db
+.context/
+CMakeUserPresets.json
