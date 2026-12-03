@@ -30,6 +30,16 @@ android {
         cmake {
             path = file('../../CMakeLists.txt')
             version = '3.31.6'
+            if (System.getenv('UTWW_BUILD_ROOT')) {
+                buildStagingDirectory = file("${System.getenv('UTWW_BUILD_ROOT')}/android/cxx")
+            }
+        }
+    }
+    // The repo-level assets/ folder (block PNGs, compiled SPIR-V) is the APK
+    // asset root, shared verbatim with the Windows build.
+    sourceSets {
+        main {
+            assets.srcDirs = ['../../assets']
         }
     }
     lint {
